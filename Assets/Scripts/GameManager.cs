@@ -22,6 +22,9 @@ public class GameManager : MonoBehaviour
     public int keysToFinish = 0;      // Cuántas llaves hay que recoger para pasar de nivel
     public string nextSceneName;      // Escena a cargar cuando se recojan todas las llaves
 
+    [Header("Scenes")]
+    public string gameOverSceneName = "GameOver"; // Escena que se carga cuando el jugador muere
+
     private void Start()
     {
         currentHearts = maxHearts;
@@ -90,18 +93,24 @@ public class GameManager : MonoBehaviour
     // ----------------- HEALTH -----------------
     public void TakeDamage(int amount)
     {
-        Debug.Log("GameManager.TakeDamage(" + amount + ") antes: " + currentHearts);
         currentHearts -= amount;
         if (currentHearts < 0) currentHearts = 0;
 
         UpdateHeartsUI();
-        Debug.Log("GameManager.TakeDamage después: " + currentHearts);
 
         if (currentHearts <= 0)
         {
-            // Reiniciar la escena cuando el jugador muere
-            Scene current = SceneManager.GetActiveScene();
-            SceneManager.LoadScene(current.buildIndex);
+            // Ir a la escena de Game Over si está configurada
+            if (!string.IsNullOrEmpty(gameOverSceneName))
+            {
+                SceneManager.LoadScene(gameOverSceneName);
+            }
+            else
+            {
+                // Fallback: recargar la escena actual
+                Scene current = SceneManager.GetActiveScene();
+                SceneManager.LoadScene(current.buildIndex);
+            }
         }
     }
 
