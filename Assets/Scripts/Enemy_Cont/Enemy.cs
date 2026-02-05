@@ -2,26 +2,47 @@ using UnityEngine;
 
 public class Enemy : MonoBehaviour
 {
+    
     [Header("Damage to Player")]
     public int damage = 1;
 
     [Header("Health")]
-    public int maxHealth = 3;   // número de golpes que aguanta
+    public int maxHealth = 1;   // número de golpes que aguanta
     private int currentHealth;
+
+    private Transform playerTransform;
+
 
     private void Awake()
     {
         currentHealth = maxHealth;
+
+        GameObject p = GameObject.FindGameObjectWithTag("Player");
+        if (p != null)
+            playerTransform = p.transform;
+
     }
 
-    public void TakeHit(int amount)
+    public virtual void TakeHit(int damage)
+{
+    currentHealth -= damage;
+
+    if (currentHealth > 0)
     {
-        currentHealth -= amount;
-        if (currentHealth <= 0)
-        {
-            Destroy(gameObject);
-        }
+        FacePlayer();
     }
+    else
+    {
+        Die();
+    }
+}
+
+protected virtual void Die()
+{
+    Destroy(gameObject);
+}
+
+
 
     private void OnCollisionEnter2D(Collision2D collision)
     {
@@ -76,4 +97,18 @@ public class Enemy : MonoBehaviour
             }
         }
     }
+
+  protected void FacePlayer()
+{
+    if (playerTransform == null) return;
+
+    float direction = playerTransform.position.x - transform.position.x;
+
+    if (direction > 0)
+        transform.eulerAngles = new Vector3(0f, 0f, 0f);
+    else
+        transform.eulerAngles = new Vector3(0f, 180f, 0f);
+}
+
+
 }

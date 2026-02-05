@@ -1344,6 +1344,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 98ba18273722da84b83ecb80ca146fe4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  player: {fileID: 0}
   coinCount: 0
   coinText: {fileID: 94036479}
   maxHearts: 3
@@ -73437,7 +73438,6 @@ SceneRoots:
   - {fileID: 3844401520135757878}
   - {fileID: 351447070}
   - {fileID: 1550741456}
-  - {fileID: 543864317}
   - {fileID: 5660717808801551317}
   - {fileID: 1637727800}
   - {fileID: 119532889}
@@ -73471,3 +73471,4 @@ SceneRoots:
   - {fileID: 2139683223}
   - {fileID: 65071946}
   - {fileID: 74734598}
+  - {fileID: 543864317}

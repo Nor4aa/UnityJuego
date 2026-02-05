@@ -3,8 +3,13 @@ using TMPro;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 
+
+
 public class GameManager : MonoBehaviour
 {
+    [Header("Player")]
+    public Player player;
+
     [Header("Coins")]
     public int coinCount = 0;
     public TMP_Text coinText;
@@ -135,6 +140,31 @@ public class GameManager : MonoBehaviour
             {
                 heartImages[i].sprite = emptyHeartSprite;
             }
+        }
+    }
+
+    // ----------------- UI BUTTONS -----------------
+    public void BotonSaltar()
+    {
+        if (player != null)
+        {
+            player.Saltar();
+        }
+        else
+        {
+            Debug.LogError("GameManager: Player no asignado");
+        }
+    }
+
+    public void BotonAtacar()
+    {
+        if (player != null)
+        {
+            player.Atacar();
+        }
+        else
+        {
+        Debug.LogError("GameManager: Player no asignado");
         }
     }
 }
