@@ -3,20 +3,32 @@ public class MovingPlatform : MonoBehaviour
 {
     public Transform posA, posB;
     public float speed = 3f;
-    Vector3 targetPos;
+
+    // Guardamos las posiciones iniciales para que no se muevan con la plataforma
+    private Vector3 posAWorld;
+    private Vector3 posBWorld;
+    private Vector3 targetPos;
+
     void Start()
     {
         if (posA != null && posB != null)
         {
-            targetPos = posB.position;
+            posAWorld = posA.position;
+            posBWorld = posB.position;
+            targetPos = posBWorld;
         }
     }
+
     void Update()
     {
         if (posA == null || posB == null) return;
 
-        if (Vector2.Distance(transform.position, posA.position) < 0.1f) targetPos = posB.position;
-        if (Vector2.Distance(transform.position, posB.position) < 0.1f) targetPos = posA.position;
+        // Cambiar de objetivo cuando estemos cerca de uno de los extremos
+        if (Vector2.Distance(transform.position, posAWorld) <= 0.1f)
+            targetPos = posBWorld;
+        else if (Vector2.Distance(transform.position, posBWorld) <= 0.1f)
+            targetPos = posAWorld;
+
         transform.position = Vector3.MoveTowards(transform.position, targetPos, speed * Time.deltaTime);
     }
     

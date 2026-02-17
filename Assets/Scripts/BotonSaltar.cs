@@ -19,7 +19,7 @@ public class BotonSaltar : MonoBehaviour, IPointerDownHandler
     {
         if (player != null)
         {
-            player.Saltar();
+            player.JumpButton();
         }
     }
 }

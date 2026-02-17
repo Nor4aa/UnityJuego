@@ -19,7 +19,7 @@ public class BotonAtacar : MonoBehaviour, IPointerDownHandler
     {
         if (player != null)
         {
-            player.Atacar();
+            player.AttackButton();
         }
     }
 }

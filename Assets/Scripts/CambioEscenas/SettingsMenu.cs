@@ -9,6 +9,7 @@ public class SettingsMenu : MonoBehaviour
     [Header("Audio")]
     public AudioSource musicSource;
     public Slider volumeSlider;
+    private bool isMuted = false;
 
     [Header("Player Skin")]
     public PlayerSkinManager skinManager;
@@ -53,6 +54,15 @@ public class SettingsMenu : MonoBehaviour
         {
             musicSource.volume = value;
         }
+    }
+
+    // ---- Mute / Unmute ----
+    public void ToggleMusicMute()
+    {
+        if (musicSource == null) return;
+
+        isMuted = !isMuted;
+        musicSource.mute = isMuted;
     }
 
     // ---- Cambio de personaje ----

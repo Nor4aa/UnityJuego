@@ -5,11 +5,12 @@ public class JoystickMovimiento : MonoBehaviour, IDragHandler, IPointerDownHandl
 {
     public RectTransform baseJoystick;
     public RectTransform palancaJoystick;
-
     public float radioMaximo = 60f;
 
-    private Vector2 direccion;
+    // NUEVO: Referencia al script del jugador
+    public Player playerScript; 
 
+    private Vector2 direccion;
     public Vector2 Direccion => direccion;
 
     public void OnPointerDown(PointerEventData eventData)
@@ -37,11 +38,23 @@ public class JoystickMovimiento : MonoBehaviour, IDragHandler, IPointerDownHandl
 
         palancaJoystick.anchoredPosition = posicionLocal;
         direccion = posicionLocal / radioMaximo;
+
+        // NUEVO: Avisar al personaje que se mueva
+        if (playerScript != null)
+        {
+            playerScript.SetMovement(direccion.x);
+        }
     }
 
     public void OnPointerUp(PointerEventData eventData)
     {
         palancaJoystick.anchoredPosition = Vector2.zero;
         direccion = Vector2.zero;
+
+        // NUEVO: Avisar al personaje que se detenga
+        if (playerScript != null)
+        {
+            playerScript.SetMovement(0f);
+        }
     }
 }

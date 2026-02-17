@@ -3,7 +3,8 @@ using UnityEngine.SceneManagement;
 
 public class Door : MonoBehaviour
 {
-    public string sceneToLoad;   // Nombre de la escena a cargar cuando tengas llave
+    public string sceneToLoad;   // Nombre de la escena siguiente (después del WinScreen)
+    public bool showWinScreen = true; // Si mostrar WinScreen o ir directamente al siguiente nivel
 
     private void OnTriggerEnter2D(Collider2D other)
     {
@@ -14,17 +15,24 @@ public class Door : MonoBehaviour
 
             if (gm.keyCount > 0)
             {
-                gm.UseKey(1);
-
-                if (!string.IsNullOrEmpty(sceneToLoad))
+                if (showWinScreen)
                 {
-                    SceneManager.LoadScene(sceneToLoad);
+                    // Mostrar pantalla de victoria con estadísticas
+                    gm.CompleteLevelWithWinScreen(sceneToLoad);
                 }
                 else
                 {
-                    // Si no se especifica escena, recargamos la actual como ejemplo
-                    Scene current = SceneManager.GetActiveScene();
-                    SceneManager.LoadScene(current.buildIndex);
+                    // Usar llave e ir directamente al siguiente nivel
+                    gm.UseKey(1);
+                    if (!string.IsNullOrEmpty(sceneToLoad))
+                    {
+                        SceneManager.LoadScene(sceneToLoad);
+                    }
+                    else
+                    {
+                        Scene current = SceneManager.GetActiveScene();
+                        SceneManager.LoadScene(current.buildIndex);
+                    }
                 }
             }
             else

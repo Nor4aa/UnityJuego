@@ -3,8 +3,6 @@ using TMPro;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 
-
-
 public class GameManager : MonoBehaviour
 {
     [Header("Player")]
@@ -29,13 +27,38 @@ public class GameManager : MonoBehaviour
 
     [Header("Scenes")]
     public string gameOverSceneName = "GameOver"; // Escena que se carga cuando el jugador muere
+    public string winScreenSceneName = "WinScreen"; // Escena de victoria
+
+    [Header("Time")]
+    private float levelTime = 0f;
+    public TMP_Text timeText; // Mostrar tiempo en UI
 
     private void Start()
     {
         currentHearts = maxHearts;
+        levelTime = 0f; // El tiempo empieza en 0
+        
+        // Actualizamos todo al iniciar para que marque 0
         UpdateCoinUI();
         UpdateHeartsUI();
         UpdateKeyUI();
+        UpdateTimeUI();
+    }
+
+    private void Update()
+    {
+        levelTime += Time.deltaTime;
+        UpdateTimeUI();
+    }
+
+    private void UpdateTimeUI()
+    {
+        if (timeText != null)
+        {
+            int minutes = Mathf.FloorToInt(levelTime / 60f);
+            int seconds = Mathf.FloorToInt(levelTime % 60f);
+            timeText.text = string.Format("{0:00}:{1:00}", minutes, seconds);
+        }
     }
 
     // ----------------- COINS -----------------
@@ -49,7 +72,7 @@ public class GameManager : MonoBehaviour
     {
         if (coinText != null)
         {
-            coinText.text = "Coins: " + coinCount;
+            coinText.text = coinCount.ToString();
         }
     }
 
@@ -72,7 +95,7 @@ public class GameManager : MonoBehaviour
     {
         if (keyText != null)
         {
-            keyText.text = "Keys: " + keyCount;
+            keyText.text = keyCount.ToString();
         }
     }
 
@@ -82,16 +105,8 @@ public class GameManager : MonoBehaviour
 
         if (keyCount >= keysToFinish)
         {
-            if (!string.IsNullOrEmpty(nextSceneName))
-            {
-                SceneManager.LoadScene(nextSceneName);
-            }
-            else
-            {
-                // Si no se ha puesto una escena, recargamos la actual
-                Scene current = SceneManager.GetActiveScene();
-                SceneManager.LoadScene(current.buildIndex);
-            }
+            // CAMBIO: Ahora llamamos a la función que guarda los datos antes de cargar la escena
+            CompleteLevelWithWinScreen(nextSceneName);
         }
     }
 
@@ -105,14 +120,12 @@ public class GameManager : MonoBehaviour
 
         if (currentHearts <= 0)
         {
-            // Ir a la escena de Game Over si está configurada
             if (!string.IsNullOrEmpty(gameOverSceneName))
             {
                 SceneManager.LoadScene(gameOverSceneName);
             }
             else
             {
-                // Fallback: recargar la escena actual
                 Scene current = SceneManager.GetActiveScene();
                 SceneManager.LoadScene(current.buildIndex);
             }
@@ -132,39 +145,68 @@ public class GameManager : MonoBehaviour
 
         for (int i = 0; i < heartImages.Length; i++)
         {
+            if (heartImages[i] == null) continue;
+            
             if (i < currentHearts)
             {
-                heartImages[i].sprite = fullHeartSprite;
+                if (fullHeartSprite != null)
+                    heartImages[i].sprite = fullHeartSprite;
             }
             else
             {
-                heartImages[i].sprite = emptyHeartSprite;
+                if (emptyHeartSprite != null)
+                    heartImages[i].sprite = emptyHeartSprite;
             }
         }
+    }
+
+    // ----------------- LEVEL COMPLETE -----------------
+    public void CompleteLevelWithWinScreen(string nextLevel)
+    {
+        string currentLevel = SceneManager.GetActiveScene().name;
+        
+        // ACTIVADO: Guardamos los datos en GameData para el Ranking y la WinScreen
+        GameData.SaveLevelData(coinCount, keyCount, levelTime, currentLevel, nextLevel);
+        
+        if (!string.IsNullOrEmpty(winScreenSceneName))
+        {
+            SceneManager.LoadScene(winScreenSceneName);
+        }
+        else if (!string.IsNullOrEmpty(nextLevel))
+        {
+            SceneManager.LoadScene(nextLevel);
+        }
+        else
+        {
+            Scene current = SceneManager.GetActiveScene();
+            SceneManager.LoadScene(current.buildIndex);
+        }
+    }
+
+    // FUNCIONES PARA QUE OTROS SCRIPTS LEAN LOS DATOS
+    public int GetTotalCoins() 
+    { 
+        return coinCount; // Ahora devuelve la variable correcta
+    }
+
+    public int GetTotalKeys()
+    {
+        return keyCount;
+    }
+
+    public float GetLevelTime()
+    {
+        return levelTime;
     }
 
     // ----------------- UI BUTTONS -----------------
     public void BotonSaltar()
     {
-        if (player != null)
-        {
-            player.Saltar();
-        }
-        else
-        {
-            Debug.LogError("GameManager: Player no asignado");
-        }
+        if (player != null) player.JumpButton();
     }
 
     public void BotonAtacar()
     {
-        if (player != null)
-        {
-            player.Atacar();
-        }
-        else
-        {
-        Debug.LogError("GameManager: Player no asignado");
-        }
+        if (player != null) player.AttackButton();
     }
 }
